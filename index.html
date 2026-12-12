@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Let's Get This Money | 100-Square Football Pool</title>
+    <style>
+        :root {
+            --bg-dark: #06080c;
+            --obsidian-glass: rgba(15, 20, 30, 0.78);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --gold-accent: #ffb612;
+            --burgundy-accent: #773141;
+            --cyan-glow: #00f0ff;
+            --text-main: #f3f6fc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at 50% 0%, #1a2436 0%, var(--bg-dark) 75%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 16px;
+        }
+
+        .header-bar {
+            width: 100%;
+            max-width: 960px;
+            background: var(--obsidian-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .title-group h1 {
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #ffffff, var(--gold-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .title-group p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .team-input {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            width: 150px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .team-input:focus {
+            border-color: var(--gold-accent);
+        }
+
+        button {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        button:hover {
+            border-color: var(--cyan-glow);
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+            transform: translateY(-1px);
+        }
+
+        button.btn-primary {
+            background: linear-gradient(135deg, var(--burgundy-accent), #4a1c26);
+            border-color: var(--gold-accent);
+            color: #fff;
+        }
+
+        button.btn-primary:hover {
+            box-shadow: 0 0 16px rgba(255, 182, 18, 0.45);
+        }
+
+        .board-wrapper {
+            width: 100%;
+            max-width: 960px;
+            background: var(--obsidian-glass);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            overflow-x: auto;
+        }
+
+        .pool-matrix {
+            display: grid;
+            grid-template-columns: 42px 52px repeat(10, minmax(68px, 1fr));
+            grid-template-rows: 42px 52px repeat(10, minmax(64px, 1fr));
+            gap: 5px;
+            min-width: 780px;
+        }
+
+        .top-team-banner {
+            grid-column: 3 / 13;
+            grid-row: 1;
+            background: linear-gradient(90deg, rgba(119, 49, 65, 0.85), rgba(255, 182, 18, 0.25));
+            border: 1px solid rgba(255, 182, 18, 0.4);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.95rem;
+            color: var(--gold-accent);
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+        }
+
+        .left-team-banner {
+            grid-column: 1;
+            grid-row: 3 / 13;
+            background: linear-gradient(180deg, rgba(0, 240, 255, 0.22), rgba(15, 23, 42, 0.9));
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.95rem;
+            color: var(--cyan-glow);
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+        }
+
+        .corner-spacer {
+            grid-column: 1 / 3;
+            grid-row: 1 / 3;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 4px;
+            font-weight: 700;
+        }
+
+        .axis-cell {
+            background: linear-gradient(145deg, #161e2e, #0b0f17);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .top-digit {
+            color: var(--gold-accent);
+        }
+
+        .left-digit {
+            color: var(--cyan-glow);
+        }
+
+        .grid-item {
+            background: linear-gradient(145deg, rgba(26, 34, 48, 0.9), rgba(12, 16, 24, 0.95));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.18s ease;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .grid-item:hover {
+            border-color: var(--cyan-glow);
+            background: linear-gradient(145deg, rgba(34, 46, 66, 0.95), rgba(16, 22, 34, 0.98));
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transform: scale(1.03);
+            z-index: 2;
+        }
+
+        .grid-item.claimed {
+            border-color: rgba(255, 182, 18, 0.45);
+            background: linear-gradient(145deg, rgba(45, 28, 36, 0.85), rgba(16, 18, 26, 0.95));
+        }
+
+        .square-num {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .player-name {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-align: center;
+            color: #ffffff;
+            margin: auto 0;
+            word-break: break-word;
+            line-height: 1.15;
+        }
+
+        @media print {
+            body {
+                background: #ffffff;
+                color: #000000;
+                padding: 0;
+            }
+            .controls {
+                display: none;
+            }
+            .header-bar, .board-wrapper {
+                background: #ffffff;
+                border: 1px solid #000;
+                box-shadow: none;
+            }
+            .grid-item, .axis-cell, .corner-spacer {
+                background: #ffffff !important;
+                border: 1px solid #444 !important;
+                color: #000000 !important;
+                box-shadow: none !important;
+            }
+            .player-name, .top-digit, .left-digit, .top-team-banner, .left-team-banner {
+                color: #000000 !important;
+                text-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-bar">
+        <div class="title-group">
+            <h1>Let's Get This Money</h1>
+            <p>100-Square Football Pool Sheet</p>
+        </div>
+
+        <div class="controls">
+            <input type="text" id="topTeamInput" class="team-input" value="COMMANDERS" placeholder="Top Team">
+            <input type="text" id="leftTeamInput" class="team-input" value="OPPONENT" placeholder="Left Team">
+            <button class="btn-primary" onclick="drawNumbers()">Draw 0–9 Numbers</button>
+            <button onclick="clearNumbers()">Hide Numbers</button>
+            <button onclick="clearNames()">Clear Names</button>
+            <button onclick="window.print()">Print Sheet</button>
+        </div>
+    </div>
+
+    <div class="board-wrapper">
+        <div class="pool-matrix" id="poolMatrix">
+            <div class="corner-spacer">100<br>SQUARES</div>
+            <div class="top-team-banner" id="topTeamBanner">COMMANDERS</div>
+            <div class="left-team-banner" id="leftTeamBanner">OPPONENT</div>
+        </div>
+    </div>
+
+    <script>
+        const matrix = document.getElementById('poolMatrix');
+        const topTeamInput = document.getElementById('topTeamInput');
+        const leftTeamInput = document.getElementById('leftTeamInput');
+        const topTeamBanner = document.getElementById('topTeamBanner');
+        const leftTeamBanner = document.getElementById('leftTeamBanner');
+
+        const topAxisCells = [];
+        const leftAxisCells = [];
+        const STORAGE_KEY = 'lgtm_pool_grid_v1';
+
+        topTeamInput.addEventListener('input', () => {
+            topTeamBanner.textContent = topTeamInput.value || 'HOME TEAM';
+            saveState();
+        });
+
+        leftTeamInput.addEventListener('input', () => {
+            leftTeamBanner.textContent = leftTeamInput.value || 'AWAY TEAM';
+            saveState();
+        });
+
+        function buildMatrix() {
+            // Create top axis cells (row 2, columns 3 to 12)
+            for (let c = 0; c < 10; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'axis-cell top-digit';
+                cell.style.gridRow = '2';
+                cell.style.gridColumn = `${c + 3}`;
+                cell.textContent = '?';
+                matrix.appendChild(cell);
+                topAxisCells.push(cell);
+            }
+
+            // Create left axis cells (column 2, rows 3 to 12) and 100 grid squares
+            let squareCounter = 1;
+            for (let r = 0; r < 10; r++) {
+                const leftCell = document.createElement('div');
+                leftCell.className = 'axis-cell left-digit';
+                leftCell.style.gridRow = `${r + 3}`;
+                leftCell.style.gridColumn = '2';
+                leftCell.textContent = '?';
+                matrix.appendChild(leftCell);
+                leftAxisCells.push(leftCell);
+
+                for (let c = 0; c < 10; c++) {
+                    const num = squareCounter++;
+                    const square = document.createElement('div');
+                    square.className = 'grid-item';
+                    square.style.gridRow = `${r + 3}`;
+                    square.style.gridColumn = `${c + 3}`;
+                    square.dataset.square = num;
+
+                    square.innerHTML = `
+                        <span class="square-num">${num}</span>
+                        <span class="player-name"></span>
+                    `;
+
+                    square.addEventListener('click', () => {
+                        const nameSpan = square.querySelector('.player-name');
+                        const current = nameSpan.textContent;
+                        const entry = prompt(`Square #${num} — Enter Player Name:`, current);
+                        if (entry !== null) {
+                            const clean = entry.trim();
+                            nameSpan.textContent = clean;
+                            square.classList.toggle('claimed', clean.length > 0);
+                            saveState();
+                        }
+                    });
+
+                    matrix.appendChild(square);
+                }
+            }
+        }
+
+        function shuffleDigits() {
+            const digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+            for (let i = digits.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [digits[i], digits[j]] = [digits[j], digits[i]];
+            }
+            return digits;
+        }
+
+        function drawNumbers() {
+            const topDigits = shuffleDigits();
+            const leftDigits = shuffleDigits();
+            topAxisCells.forEach((cell, i) => cell.textContent = topDigits[i]);
+            leftAxisCells.forEach((cell, i) => cell.textContent = leftDigits[i]);
+            saveState();
+        }
+
+        function clearNumbers() {
+            topAxisCells.forEach(cell => cell.textContent = '?');
+            leftAxisCells.forEach(cell => cell.textContent = '?');
+            saveState();
+        }
+
+        function clearNames() {
+            if (!confirm('Clear all player names from the 100 squares?')) return;
+            document.querySelectorAll('.grid-item').forEach(sq => {
+                sq.querySelector('.player-name').textContent = '';
+                sq.classList.remove('claimed');
+            });
+            saveState();
+        }
+
+        function saveState() {
+            const names = {};
+            document.querySelectorAll('.grid-item').forEach(sq => {
+                const text = sq.querySelector('.player-name').textContent;
+                if (text) names[sq.dataset.square] = text;
+            });
+            const state = {
+                topTeam: topTeamInput.value,
+                leftTeam: leftTeamInput.value,
+                topDigits: topAxisCells.map(c => c.textContent),
+                leftDigits: leftAxisCells.map(c => c.textContent),
+                names
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function loadState() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            try {
+                const state = JSON.parse(raw);
+                if (state.topTeam) {
+                    topTeamInput.value = state.topTeam;
+                    topTeamBanner.textContent = state.topTeam;
+                }
+                if (state.leftTeam) {
+                    leftTeamInput.value = state.leftTeam;
+                    leftTeamBanner.textContent = state.leftTeam;
+                }
+                if (state.topDigits) {
+                    state.topDigits.forEach((d, i) => { if (topAxisCells[i]) topAxisCells[i].textContent = d; });
+                }
+                if (state.leftDigits) {
+                    state.leftDigits.forEach((d, i) => { if (leftAxisCells[i]) leftAxisCells[i].textContent = d; });
+                }
+                if (state.names) {
+                    document.querySelectorAll('.grid-item').forEach(sq => {
+                        const savedName = state.names[sq.dataset.square];
+                        if (savedName) {
+                            sq.querySelector('.player-name').textContent = savedName;
+                            sq.classList.add('claimed');
+                        }
+                    });
+                }
+            } catch (e) {
+                console.error('Failed to load saved pool state', e);
+            }
+        }
+
+        buildMatrix();
+        loadState();
+    </script>
+
+</body>
+</html>
+FootFoort
